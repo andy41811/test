@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中壢永續漫遊：文化與生態的一日尋寶</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #F7F5F0; color: #2C363F; }
+        .chart-container { position: relative; width: 100%; max-width: 600px; margin-left: auto; margin-right: auto; height: 300px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 350px; } }
+        .timeline-item { transition: all 0.3s ease; border-left: 4px solid transparent; }
+        .timeline-item.active { background-color: #FFFFFF; border-left-color: #2A9D8F; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); transform: translateX(4px); }
+        .accordion-content { transition: max-height 0.3s ease-out, opacity 0.3s ease-out, padding 0.3s ease; max-height: 0; opacity: 0; overflow: hidden; padding-top: 0; padding-bottom: 0; }
+        .accordion-content.open { max-height: 500px; opacity: 1; padding-top: 1rem; padding-bottom: 1rem; }
+        .nav-link { transition: color 0.2s; }
+        .nav-link:hover { color: #E76F51; }
+    </style>
+    <!-- Chosen Palette: Warm Neutrals & Earthy Accents (Background: #F7F5F0, Text: #2C363F, Sage Green: #2A9D8F, Terracotta: #E76F51, Sand: #E9C46A) -->
+    <!-- Application Structure Plan: The SPA is structured as a continuous narrative scrolling experience. It begins with the Persona Context to set the stage, flows into an Interactive Itinerary (timeline+detail view) to prevent cognitive overload from too much text, followed by a Data Dashboard section proving the sustainability/budget metrics via Chart.js, and concludes with an Accordion-based Risk Management section to neatly handle potential issues identified from Google Maps reviews. This structure prioritizes user empathy and logical flow. -->
+    <!-- Visualization & Content Choices: 
+         1. Persona & Strategy -> Goal: Inform -> HTML Grid Cards -> Clean layout for text.
+         2. Itinerary -> Goal: Organize -> Interactive JS Timeline -> Avoids long scrolling, focuses attention on one time-block at a time.
+         3. Carbon/Budget/Time -> Goal: Compare/Inform -> Chart.js Bar/Pie/Doughnut -> Visual proof of sustainability metrics.
+         4. Risk Management -> Goal: Organize -> JS Accordion -> Keeps the UI clean while providing necessary contingency plans. 
+         Confirming NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased text-[#2C363F]">
+
+    <nav class="fixed w-full z-50 bg-[#F7F5F0]/95 backdrop-blur-sm border-b border-[#E9C46A]/30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="font-bold text-xl text-[#2A9D8F]">🌿 中壢永續漫遊</div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#persona" class="nav-link text-sm font-medium">遊客分析</a>
+                    <a href="#itinerary" class="nav-link text-sm font-medium">互動行程</a>
+                    <a href="#data" class="nav-link text-sm font-medium">永續數據</a>
+                    <a href="#risks" class="nav-link text-sm font-medium">風險管理</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-20">
+
+        <header class="text-center space-y-4">
+            <div class="text-5xl mb-4">🚆🚶🍱</div>
+            <h1 class="text-3xl md:text-5xl font-bold text-[#2C363F]">中壢永續漫遊：文化與生態的一日尋寶</h1>
+            <p class="text-lg text-[#2C363F]/70 max-w-2xl mx-auto">專為日本大學生設計。透過零碳交通與深度在地體驗，跨越語言與環境隔閡，探索中壢的多元生命力與河川復興故事。</p>
+        </header>
+
+        <section id="persona" class="scroll-mt-24">
+            <div class="mb-8 border-l-4 border-[#E76F51] pl-4">
+                <h2 class="text-2xl font-bold text-[#2C363F]">專案總覽與遊客輪廓</h2>
+                <p class="text-[#2C363F]/70 mt-2">本區塊定義了此次旅遊規劃的核心受眾與痛點。了解日本大學生的需求，是打造無縫、環保且具溫度行程的基礎，並以此為依據設計出最佳的移動策略。</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-[#E9C46A]/30">
+                    <div class="text-3xl mb-3">👤</div>
+                    <h3 class="text-lg font-bold mb-2 text-[#2A9D8F]">目標遊客輪廓</h3>
+                    <p class="text-sm leading-relaxed"><strong>身分：</strong> 日本大學生 (自高鐵桃園站出發)</p>
+                    <p class="text-sm leading-relaxed mt-1"><strong>特質：</strong> 預算有限、關心環境議題、渴望非觀光客的深度在地文化體驗。</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-[#E9C46A]/30">
+                    <div class="text-3xl mb-3">🚧</div>
+                    <h3 class="text-lg font-bold mb-2 text-[#E76F51]">潛在痛點與風險</h3>
+                    <ul class="text-sm space-y-1 text-[#2C363F]/80">
+                        <li>• 對台灣複雜公車系統與轉乘感到焦慮。</li>
+                        <li>• 不適應缺乏人行道的騎樓與人車爭道環境。</li>
+                        <li>• 台灣夏季氣候濕熱，易感疲憊甚至中暑。</li>
+                        <li>• 語言不通導致點餐或問路困難。</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-[#E9C46A]/30">
+                    <div class="text-3xl mb-3">🎯</div>
+                    <h3 class="text-lg font-bold mb-2 text-[#E9C46A] drop-shadow-sm">設計解方策略</h3>
+                    <ul class="text-sm space-y-1 text-[#2C363F]/80">
+                        <li><strong>極簡交通：</strong> 全程依賴機場捷運與步行，不搭公車，免除找站牌困擾。</li>
+                        <li><strong>無障礙空間：</strong> 挑選「中平徒步區」與「老街溪專用步道」，避開汽機車。</li>
+                        <li><strong>氣候調適：</strong> 中午安排室內日式建築，傍晚才進行戶外水岸走讀。</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="itinerary" class="scroll-mt-24">
+            <div class="mb-8 border-l-4 border-[#2A9D8F] pl-4">
+                <h2 class="text-2xl font-bold text-[#2C363F]">互動式一日行程</h2>
+                <p class="text-[#2C363F]/70 mt-2">請點擊左側的時間軸節點，探索每個景點的詳細規劃、交通方式與永續意涵。此時間規劃已將地形障礙排除，並加入日本旅客適應環境的 1.2 倍步行緩衝時間。</p>
+            </div>
+
+            <div class="bg-[#F7F5F0] rounded-xl border border-[#E9C46A]/50 flex flex-col md:flex-row overflow-hidden shadow-sm">
+                <div class="w-full md:w-1/3 bg-[#FFFFFF] p-4 md:p-6 border-r border-[#E9C46A]/30">
+                    <h3 class="font-bold text-lg mb-4 text-[#2C363F]">行程時間軸</h3>
+                    <div class="space-y-2" id="timeline-container">
+                    </div>
+                </div>
+                
+                <div class="w-full md:w-2/3 p-6 md:p-10 bg-[#FFFFFF] flex flex-col justify-center min-h-[400px]" id="itinerary-detail">
+                    <div class="text-center text-[#2C363F]/50">
+                        <div class="text-4xl mb-4">👆</div>
+                        <p>點擊左側時間軸以查看行程詳細資訊與活動內容。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="data" class="scroll-mt-24">
+            <div class="mb-8 border-l-4 border-[#E9C46A] pl-4">
+                <h2 class="text-2xl font-bold text-[#2C363F]">永續與效益數據分析</h2>
+                <p class="text-[#2C363F]/70 mt-2">本區塊將行程的永續效益量化，透過視覺化圖表展現碳足跡的降低、體驗時間分配的平衡，以及符合學生族群的預算規劃，證明此行程規劃的實用性。</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-[#E9C46A]/30">
+                    <h3 class="text-lg font-bold mb-1 text-center text-[#2C363F]">預估花費結構 (NTD)</h3>
+                    <p class="text-xs text-center text-[#2C363F]/60 mb-4">總預算控制於新台幣 1,000 元內，輕鬆無負擔</p>
+                    <div class="chart-container">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-[#E9C46A]/30">
+                    <h3 class="text-lg font-bold mb-1 text-center text-[#2C363F]">行程體驗時間配比</h3>
+                    <p class="text-xs text-center text-[#2C363F]/60 mb-4">平衡文化衝擊、生態療癒與在地飲食 (分鐘)</p>
+                    <div class="chart-container">
+                        <canvas id="timeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-[#E9C46A]/30">
+                    <h3 class="text-lg font-bold mb-1 text-center text-[#2C363F]">交通碳排比較</h3>
+                    <p class="text-xs text-center text-[#2C363F]/60 mb-4">桃園高鐵至中壢市區移動之永續影響力 (單位: kg CO2e)</p>
+                    <div class="chart-container" style="height: 250px; max-height: 250px;">
+                        <canvas id="carbonChart"></canvas>
+                    </div>
+                    <p class="text-sm mt-4 text-center text-[#2C363F]/80">選擇<strong class="text-[#2A9D8F]">機捷+步行</strong>方案，不僅碳排放量僅為計程車的 17%，更徹底消除了遊客面對台灣公車系統的焦慮感。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="risks" class="scroll-mt-24 pb-12">
+            <div class="mb-8 border-l-4 border-[#E76F51] pl-4">
+                <h2 class="text-2xl font-bold text-[#2C363F]">風險管理與評論痛點轉化</h2>
+                <p class="text-[#2C363F]/70 mt-2">根據 Google Maps 近兩年的實地評論，我們找出了遊客在這些景點最常抱怨的問題，並透過巧思設計，提出了「既環保又有溫度」的解決方案。</p>
+            </div>
+
+            <div class="space-y-4" id="accordion-container">
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        const wrapText = (str, limit = 16) => {
+            const words = str.split(' ');
+            let lines = [];
+            let currentLine = words[0];
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + words[i].length + 1 <= limit) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        };
+
+        const chartTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    if (Array.isArray(label)) {
+                        return label.join(' ');
+                    } else {
+                        return label;
+                    }
+                }
+            }
+        };
+
+        const commonChartOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { font: { family: "'Noto Sans TC', sans-serif" }, color: '#2C363F' }
+                },
+                tooltip: chartTooltipConfig
+            }
+        };
+
+        const initCharts = () => {
+            const ctxBudget = document.getElementById('budgetChart').getContext('2d');
+            new Chart(ctxBudget, {
+                type: 'pie',
+                data: {
+                    labels: [wrapText('大眾交通費 (機捷來回)'), wrapText('永續在地餐飲 (兩餐)'), wrapText('文化體驗與伴手禮')],
+                    datasets: [{
+                        data: [80, 700, 200],
+                        backgroundColor: ['#2A9D8F', '#E76F51', '#E9C46A'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: commonChartOptions
+            });
+
+            const ctxTime = document.getElementById('timeChart').getContext('2d');
+            new Chart(ctxTime, {
+                type: 'doughnut',
+                data: {
+                    labels: [wrapText('在地文化探索 (東南亞街/老店)'), wrapText('生態與低碳走讀 (步道/教育中心)'), wrapText('友善土地餐飲體驗'), wrapText('軌道與步行移動')],
+                    datasets: [{
+                        data: [120, 120, 180, 60],
+                        backgroundColor: ['#E9C46A', '#2A9D8F', '#E76F51', '#2C363F'],
+                        borderWidth: 2,
+                        borderColor: '#FFFFFF'
+                    }]
+                },
+                options: {
+                    ...commonChartOptions,
+                    cutout: '60%'
+                }
+            });
+
+            const ctxCarbon = document.getElementById('carbonChart').getContext('2d');
+            new Chart(ctxCarbon, {
+                type: 'bar',
+                data: {
+                    labels: [wrapText('本行程方案 (機捷 A18至A22 + 步行)'), wrapText('傳統觀光方案 (高鐵搭計程車市區觀光)')],
+                    datasets: [{
+                        label: '預估碳排放量 (kg CO2e)',
+                        data: [0.8, 4.5],
+                        backgroundColor: ['#2A9D8F', '#E76F51'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    ...commonChartOptions,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: chartTooltipConfig
+                    },
+                    scales: {
+                        x: { beginAtZero: true, grid: { color: '#E9C46A', drawBorder: false }, ticks: { color: '#2C363F' } },
+                        y: { grid: { display: false }, ticks: { color: '#2C363F', font: { family: "'Noto Sans TC', sans-serif" } } }
+                    }
+                }
+            });
+        };
+
+        const itineraryData = [
+            {
+                time: "10:00 - 10:15",
+                title: "永續軌道啟程",
+                location: "高鐵桃園站 ➔ 機捷A22老街溪站",
+                icon: "🚆",
+                details: "搭乘桃園機場捷運（班距15分鐘）。完美避開公車轉乘的不確定性與尋找站牌的語言障礙。捷運系統對於外國旅客最為友善，指標明確，空間舒適。",
+                eco: "大眾軌道運輸，極低碳排，取代計程車。",
+                timeReason: "預估搭乘與站內步行15分鐘。A22站為地下站，出站即可安全抵達市區邊緣，無須穿越複雜大馬路。"
+            },
+            {
+                time: "10:30 - 12:30",
+                title: "多元文化與老店巡禮",
+                location: "中平徒步區 ➔ 中壢前站商圈",
+                icon: "🚶",
+                details: "從捷運站步行出發，刻意引導走入「中平徒步區」。這裡禁止汽機車進入，解決了台灣騎樓難行、人車爭道的痛點。隨後探索東南亞超市與經營數十年的水果街，感受移工文化生命力。",
+                eco: "全程步行，支持在地微型經濟與老店，促進多元文化理解。",
+                timeReason: "距離約800公尺，一般步行10分。給予120分鐘是為了讓學生能無壓力地逛超市、吃小吃、拍照，符合慢遊精神。"
+            },
+            {
+                time: "12:45 - 14:15",
+                title: "零碳排的日式午光",
+                location: "蕃薯藤（壢景町店）",
+                icon: "🍱",
+                details: "位於商圈邊緣的日式警察宿舍群落內。中午時段台灣極為悶熱，安排於此木造歷史建築內用餐，提供對日本學生而言既熟悉又具台灣風土的避暑空間。主打「食當地、食有機」。",
+                eco: "食用在地有機小農食材，減少食物里程與碳足跡。活化歷史建築。",
+                timeReason: "保留1.5小時，提供充足時間躲避正午烈日，並享受無菜單/健康餐飲的慢食節奏。"
+            },
+            {
+                time: "14:30 - 16:30",
+                title: "水岸生態走讀",
+                location: "河川教育中心 ➔ 老街溪河川步道",
+                icon: "🌿",
+                details: "先進入免門票的河川教育中心（有冷氣），了解水資源循環與整治歷史。待下午三點過後陽光減弱，再沿著平緩、完全與車道分離的老街溪步道漫步，觀察白鷺鷥與魚群。",
+                eco: "環境教育場域學習，無痕水岸散步，親近水資源。",
+                timeReason: "教育中心室內停留約45分，步道漫步約1小時。步道平緩無階梯障礙，極度適合散步。"
+            },
+            {
+                time: "16:30 - 18:00",
+                title: "晚霞與小農之宴",
+                location: "拾青春 Legumes",
+                icon: "🥗",
+                details: "餐廳位於步道中段（中央西路旁），無縫接軌步道行程，不需額外尋找導航。選用在地小農蔬菜與友善食材的精緻料理，在傍晚涼適的氛圍中為一天畫下句點。餐後沿點燈的水岸走回A22站。",
+                eco: "友善土地食材，支持綠色餐飲理念。",
+                timeReason: "用餐1.5小時，隨後悠閒步行5-10分鐘即可回到捷運站返回高鐵站。"
+            }
+        ];
+
+        const renderItinerary = () => {
+            const container = document.getElementById('timeline-container');
+            const detailView = document.getElementById('itinerary-detail');
+
+            itineraryData.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = `timeline-item cursor-pointer p-4 rounded-lg bg-white/50 hover:bg-white mb-2`;
+                div.onclick = () => updateDetail(index, div);
+
+                div.innerHTML = `
+                    <div class="text-xs font-bold text-[#E76F51] mb-1">${item.time}</div>
+                    <div class="font-bold text-[#2C363F] flex items-center gap-2">
+                        <span>${item.icon}</span> ${item.title}
+                    </div>
+                `;
+                container.appendChild(div);
+
+                if (index === 0) updateDetail(0, div); 
+            });
+
+            function updateDetail(index, element) {
+                const data = itineraryData[index];
+                
+                document.querySelectorAll('.timeline-item').forEach(child => {
+                    child.classList.remove('active');
+                });
+                element.classList.add('active');
+
+                detailView.style.opacity = '0';
+                
+                setTimeout(() => {
+                    detailView.innerHTML = `
+                        <div class="h-full flex flex-col justify-center animate-fade-in">
+                            <div class="flex items-center mb-6">
+                                <span class="text-5xl mr-5 bg-[#F7F5F0] p-4 rounded-full shadow-inner">${data.icon}</span>
+                                <div>
+                                    <h3 class="text-3xl font-bold text-[#2C363F] mb-2">${data.title}</h3>
+                                    <p class="text-[#2A9D8F] font-bold text-lg flex items-center gap-2">📍 ${data.location}</p>
+                                </div>
+                            </div>
+                            <div class="space-y-6 text-[#2C363F]/80 leading-relaxed text-lg">
+                                <div class="bg-[#F7F5F0] p-5 rounded-xl border border-[#E9C46A]/20">
+                                    <strong class="text-[#E76F51] block mb-2">🗺️ 活動與空間規劃：</strong> 
+                                    ${data.details}
+                                </div>
+                                <div class="bg-[#F7F5F0] p-5 rounded-xl border border-[#E9C46A]/20">
+                                    <strong class="text-[#E76F51] block mb-2">⏱️ 時間與地形評估：</strong> 
+                                    ${data.timeReason}
+                                </div>
+                                <div class="inline-block bg-[#2A9D8F]/10 text-[#2A9D8F] px-4 py-2 rounded-lg font-bold border border-[#2A9D8F]/30 shadow-sm mt-4">
+                                    ♻️ 永續指標：${data.eco}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    detailView.style.opacity = '1';
+                    detailView.style.transition = 'opacity 0.3s ease-in-out';
+                }, 200);
+            }
+        };
+
+        const riskData = [
+            {
+                title: "⚠️ 痛點一：中壢車站周邊施工動線混亂且危險",
+                content: "旅客在 Google Maps 常反映火車站前站周邊因鐵路地下化施工，導致行人空間極度不友善，容易迷路且人車爭道非常危險。<br><br><strong class='text-[#2A9D8F]'>🌱 溫度與環保解方：</strong> 行程完全捨棄火車站前站的施工熱區。改由機捷 A22 站進出，並專門引導遊客走「中平徒步區」。這將「避開危險動線」轉化為「安全的徒步商圈探險」，讓沒有人行道的缺點徹底消失。"
+            },
+            {
+                title: "⚠️ 痛點二：老街溪夏季午後無遮蔽物，容易中暑",
+                content: "許多評論指出夏日午後在老街溪散步非常酷熱，體感溫度極高，不適合長時間停留。<br><br><strong class='text-[#2A9D8F]'>🌱 溫度與環保解方：</strong> 實施「氣候調適行程」。中午最熱的時段 (12:30-14:30) 安排在樹蔭密布的日式宿舍（壢景町）靜態用餐休息。下午行程先進入有冷氣的「河川教育中心」，直到下午四點過後陽光減弱，才進行戶外水岸漫步。"
+            },
+            {
+                title: "⛈️ 突發風險：午後雷陣雨氣候備案",
+                content: "台灣夏季常見突發性午後雷陣雨，可能打斷戶外步行行程。<br><br><strong class='text-[#2A9D8F]'>🌱 溫度與環保解方：</strong> 本行程具有高度彈性。若於商圈遇雨，可就近進入大型東南亞超市進行室內採購體驗；若於步道遇雨，則優先進入「河川教育中心」展館內。兩處備案皆在原訂步行 3 分鐘可達之範圍內，無須臨時叫車，不產生額外碳排。"
+            }
+        ];
+
+        const renderRisks = () => {
+            const container = document.getElementById('accordion-container');
+            riskData.forEach((risk, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left bg-white p-6 rounded-xl shadow-sm border border-[#E9C46A]/30 font-bold text-[#2C363F] hover:bg-[#F7F5F0] transition-colors flex justify-between items-center text-lg";
+                btn.innerHTML = `<span>${risk.title}</span> <span class="text-2xl transform transition-transform duration-300">＋</span>`;
+                
+                const contentDiv = document.createElement('div');
+                contentDiv.className = "accordion-content bg-[#FFFFFF] px-6 border-x border-b border-[#E9C46A]/30 rounded-b-xl -mt-2 text-[#2C363F]/80 leading-relaxed shadow-sm relative z-0";
+                contentDiv.innerHTML = `<div class="pt-4 pb-2 border-t border-gray-100">${risk.content}</div>`;
+
+                btn.classList.add('relative', 'z-10');
+
+                btn.onclick = () => {
+                    const isOpen = contentDiv.classList.contains('open');
+                    
+                    document.querySelectorAll('.accordion-content').forEach(c => c.classList.remove('open'));
+                    document.querySelectorAll('button span.transform').forEach(s => {
+                        s.innerHTML = '＋';
+                        s.classList.remove('rotate-45', 'text-[#E76F51]');
+                    });
+                    
+                    if (!isOpen) {
+                        contentDiv.classList.add('open');
+                        const icon = btn.querySelector('span.transform');
+                        icon.innerHTML = '＋';
+                        icon.classList.add('rotate-45', 'text-[#E76F51]');
+                    }
+                };
+
+                container.appendChild(btn);
+                container.appendChild(contentDiv);
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderItinerary();
+            initCharts();
+            renderRisks();
+        });
+    </script>
+</body>
+</html>
